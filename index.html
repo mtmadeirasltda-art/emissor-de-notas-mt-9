@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Notinha - Depósito de Madeiras Mato Grosso</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+    body { font-family: Arial; width: 600px; margin: auto; background: #f7f7f7; padding: 20px; }
+    .talao { border: 2px solid #000; padding: 20px; background: white; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table, th, td { border: 1px solid black; }
+    th, td { padding: 6px; text-align: left; }
+    .buttons { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+    #totalGeralBox { margin-top: 20px; font-size: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="talao" class="talao">
+
+    <h2>DEPÓSITO DE MADEIRAS MATO GROSSO</h2>
+    <p><b>Madeiras em Geral</b> - (66) 99962-3113<br>
+    Av. André Maggi, 4776 – Jd. Imperial – Sinop-MT</p>
+
+    <label>Cliente: <input type="text" id="cliente"></label><br><br>
+
+    <table id="tabela">
+        <thead>
+            <tr>
+                <th>QNT</th>
+                <th>Descrição</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div id="totalGeralBox">TOTAL GERAL: R$ 0,00</div>
+
+</div>
+
+<div class="buttons">
+    <button onclick="addRow()">Adicionar Linha</button>
+    <button onclick="gerarImagem()">Gerar Imagem (PNG)</button>
+    <button onclick="gerarPDF()">Gerar PDF</button>
+    <button onclick="sendEmail()">Enviar por E-mail</button>
+    <button onclick="sendWhatsApp()">Enviar WhatsApp</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+// ADD ROW
+for (let i = 0; i < 10; i++) addRow();
+
+function addRow() {
+    const tabela = document.querySelector("#tabela tbody");
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+        <td><input type="number" oninput="calcTotal()" style="width:60px"></td>
+        <td><input type="text" style="width:100%"></td>
+        <td><input type="number" oninput="calcTotal()" style="width:90px"></td>
+    `;
+    tabela.appendChild(tr);
+}
+
+// CALC TOTAL GERAL
+function calcTotal() {
+    let total = 0;
+    document.querySelectorAll("#tabela tbody tr").forEach(row => {
+        let val = parseFloat(row.children[2].children[0].value) || 0;
+        total += val;
+    });
+    document.getElementById("totalGeralBox").innerText = "TOTAL GERAL: R$ " + total.toFixed(2);
+}
+
+// IMAGE
+function gerarImagem() {
+    html2canvas(document.getElementById("talao")).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "notinha.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+
+// PDF – largura reduzida (para não cortar)
+function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p","pt","a4");
+
+    pdf.html(document.querySelector("#talao"), {
+        callback: function(doc) { doc.save("notinha.pdf"); },
+        x: 10,
+        y: 10,
+        width: 500,   // <<< REDUZIDO PARA NÃO CORTAR
+        html2canvas: { scale: 0.7 }
+    });
+}
+
+function sendEmail() {
+    window.location.href = "mailto:?subject=Notinha&body=Segue a notinha.";
+}
+
+function sendWhatsApp() {
+    const msg = encodeURIComponent("Segue sua notinha 👍");
+    window.open("https://wa.me/?text=" + msg, "_blank");
+}
+</script>
+
+</body>
+</html>
